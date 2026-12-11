@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,6 +74,7 @@ button:hover{background:#76644f}
  width:58px;
  height:58px;
  border-radius:4px;
+ object-fit:cover;
 }
 .song-info{flex:1;min-width:0}
 .song-info strong{display:block;font-size:14px}
@@ -103,6 +105,7 @@ button:hover{background:#76644f}
  border:1px solid #e5ded4;
  border-radius:5px;
 }
+.result-card button{margin-top:10px}
 footer{
  text-align:center;
  padding:45px 10px 20px;
@@ -188,10 +191,38 @@ footer{
 <footer>MADE BY NATHAN</footer>
 
 <script>
+
 let chosenSong=null;
-const SUPABASE_URL = "https://eexnffyajjzraoirfonx.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_Tz8QJoyVyeaqV2McL60RAA_wqD2UBnN";
+
+const SUPABASE_URL =
+"https://eexnffyajjzraoirfonx.supabase.co";
+
+const SUPABASE_KEY =
+"ILAGAY_PUBLISHABLE_KEY_MO";
+
+function headers(){
+ return {
+  "apikey":SUPABASE_KEY,
+  "Authorization":"Bearer "+SUPABASE_KEY,
+  "Content-Type":"application/json"
+ };
+}
+
+function makeShareUrl(data){
+ const encoded=btoa(
+  Array.from(
+   new TextEncoder().encode(JSON.stringify(data)),
+   byte=>String.fromCharCode(byte)
+  ).join("")
+ );
+
+ const url=new URL(location.href);
+ url.searchParams.set("dedication",encoded);
+ return url.toString();
+}
+
 async function searchSongs(){
+
  const query=document.getElementById("songSearch").value.trim();
  const results=document.getElementById("results");
 
@@ -217,11 +248,12 @@ async function searchSongs(){
   }
 
   data.results.forEach(song=>{
+
    const item=document.createElement("div");
    item.className="song";
 
    const img=document.createElement("img");
-   img.src=song.artworkUrl100;
+   img.src=song.artworkUrl100 || "";
 
    const info=document.createElement("div");
    info.className="song-info";
@@ -234,6 +266,7 @@ async function searchSongs(){
 
    const select=document.createElement("button");
    select.textContent="SELECT";
+
    select.onclick=()=>{
     chosenSong=song;
     document.getElementById("selected").textContent=
@@ -250,7 +283,8 @@ async function searchSongs(){
  }
 }
 
-function createLink(){
+async function createLink(){
+
  const recipient=document.getElementById("recipient").value.trim();
  const message=document.getElementById("message").value.trim();
 
@@ -265,28 +299,146 @@ function createLink(){
  }
 
  const dedication={
-  to:recipient,
+  recipient_name:recipient,
   message:message,
-  song:{
-   title:chosenSong.trackName,
-   artist:chosenSong.artistName,
-   artwork:chosenSong.artworkUrl100,
-   preview:chosenSong.previewUrl,
-   link:chosenSong.trackViewUrl
-  }
+  song_title:chosenSong.trackName,
+  artist:chosenSong.artistName,
+  artwork_url:chosenSong.artworkUrl100 || "",
+  preview_url:chosenSong.previewUrl || "",
+  track_url:chosenSong.trackViewUrl || ""
  };
 
- const url=new URL(location.href);
- url.searchParams.set("dedication",btoa(
-  unescape(encodeURIComponent(JSON.stringify(dedication)))
- ));
+ try{
 
- document.getElementById("shareLink").value=url.toString();
- document.getElementById("shareBox").style.display="block";
+  const response=await fetch(
+   SUPABASE_URL+"/rest/v1/dedications",
+   {
+    method:"POST",
+    headers:{
+     ...headers(),
+     "Prefer":"return=minimal"
+    },
+    body:JSON.stringify(dedication)
+   }
+  );
+
+  if(!response.ok){
+   throw new Error(await response.text());
+  }
+
+  const shareData={
+   to:recipient,
+   message:message,
+   song:{
+    title:chosenSong.trackName,
+    artist:chosenSong.artistName,
+    artwork:chosenSong.artworkUrl100 || "",
+    preview:chosenSong.previewUrl || "",
+    link:chosenSong.trackViewUrl || ""
+   }
+  };
+
+  document.getElementById("shareLink").value=
+   makeShareUrl(shareData);
+
+  document.getElementById("shareBox").style.display="block";
+
+  alert("Dedication saved successfully!");
+
+ }catch(error){
+  alert("Save failed: "+error.message);
+ }
+}
+
+async function searchName(){
+
+ const name=document.getElementById("nameSearch").value.trim();
+ const results=document.getElementById("nameResults");
+
+ if(!name){
+  alert("Enter a recipient name.");
+  return;
+ }
+
+ results.textContent="Searching dedications...";
+
+ try{
+
+  const params=new URLSearchParams({
+   select:"recipient_name,message,song_title,artist,artwork_url,preview_url,track_url",
+   recipient_name:"ilike.*"+name+"*",
+   order:"created_at.desc",
+   limit:"30"
+  });
+
+  const response=await fetch(
+   SUPABASE_URL+"/rest/v1/dedications?"+params.toString(),
+   {
+    method:"GET",
+    headers:headers()
+   }
+  );
+
+  if(!response.ok){
+   throw new Error(await response.text());
+  }
+
+  const data=await response.json();
+  results.innerHTML="";
+
+  if(data.length===0){
+   results.textContent="No dedications found.";
+   return;
+  }
+
+  data.forEach(item=>{
+
+   const card=document.createElement("div");
+   card.className="result-card";
+
+   const nameText=document.createElement("h3");
+   nameText.textContent=item.recipient_name;
+
+   const songText=document.createElement("p");
+   songText.textContent=
+    item.song_title+" — "+item.artist;
+
+   const messageText=document.createElement("p");
+   messageText.textContent=item.message || "";
+
+   const button=document.createElement("button");
+   button.textContent="Open dedication";
+
+   button.onclick=()=>{
+
+    const shareData={
+     to:item.recipient_name,
+     message:item.message || "",
+     song:{
+      title:item.song_title,
+      artist:item.artist,
+      artwork:item.artwork_url || "",
+      preview:item.preview_url || "",
+      link:item.track_url || ""
+     }
+    };
+
+    location.href=makeShareUrl(shareData);
+   };
+
+   card.append(nameText,songText,messageText,button);
+   results.append(card);
+  });
+
+ }catch(error){
+  results.textContent="Search failed: "+error.message;
+ }
 }
 
 function copyLink(){
+
  const input=document.getElementById("shareLink");
+
  input.select();
  input.setSelectionRange(0,99999);
 
@@ -295,24 +447,16 @@ function copyLink(){
  .catch(()=>alert("Please copy the link manually."));
 }
 
-function searchName(){
- const name=document.getElementById("nameSearch").value.trim();
-
- if(!name){
-  alert("Enter a recipient name.");
-  return;
- }
-
- document.getElementById("nameResults").innerHTML=
-  "<p>Public dedication search will be available once the online database is connected.</p>";
-}
-
 function showDedication(){
+
  const encoded=new URLSearchParams(location.search).get("dedication");
  if(!encoded)return;
 
  try{
-  const data=JSON.parse(decodeURIComponent(escape(atob(encoded))));
+
+  const binary=atob(encoded);
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const data=JSON.parse(new TextDecoder().decode(bytes));
 
   document.getElementById("creator").style.display="none";
   document.getElementById("receiver").style.display="block";
@@ -322,7 +466,8 @@ function showDedication(){
   document.getElementById("artist").textContent=data.song.artist;
   document.getElementById("cover").src=data.song.artwork;
   document.getElementById("receivedMessage").textContent=data.message;
-  document.getElementById("musicLink").href=data.song.link;
+
+  document.getElementById("musicLink").href=data.song.link || "#";
 
   if(data.song.preview){
    document.getElementById("audio").src=data.song.preview;
@@ -336,8 +481,9 @@ function showDedication(){
 }
 
 showDedication();
+
 </script>
 
 </body>
-                            </html>
-                          
+ </html>
+ 
