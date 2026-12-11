@@ -189,7 +189,8 @@ footer{
 
 <script>
 let chosenSong=null;
-
+const SUPABASE_URL = "https://eexnffyajjzraoirfonx.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_Tz8QJoyVyeaqV2McL60RAA_wqD2UBnN";
 async function searchSongs(){
  const query=document.getElementById("songSearch").value.trim();
  const results=document.getElementById("results");
