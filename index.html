@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Send To Your Greatest Love</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#f8f5ef;
+ color:#40382f;
+ font-family:Georgia,serif;
+}
+header{text-align:center;padding:45px 15px 20px}
+.logo{font-size:35px;line-height:1.2}
+.subtitle{font:10px Arial;letter-spacing:4px;margin-top:15px}
+.container{max-width:600px;margin:35px auto;padding:25px}
+h2{text-align:center;font-size:25px;font-weight:normal}
+p{text-align:center;color:#82796e;line-height:1.6}
+input,textarea{
+ width:100%;padding:14px;margin:9px 0;
+ border:1px solid #d9d0c4;background:#fffdf9;
+ font-size:15px;border-radius:5px;
+}
+textarea{height:110px;resize:vertical}
+button{
+ background:#514638;color:white;border:0;
+ padding:14px 20px;border-radius:4px;
+ cursor:pointer;font-size:14px;
+}
+button:hover{background:#76644f}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0}
+.song{
+ display:flex;align-items:center;gap:12px;
+ padding:12px 0;border-bottom:1px solid #e5ded4;
+}
+.song img{width:58px;height:58px;border-radius:4px}
+.song-info{flex:1;min-width:0}
+.song-info strong{display:block;font-size:14px}
+.song-info small{color:#877e73}
+.song button{padding:9px;font-size:12px}
+#results{margin-top:15px}
+#selected{font-size:13px;color:#786c5e;margin:12px 0}
+.primary{width:100%;margin-top:18px}
+#shareBox{display:none;margin-top:20px;word-break:break-all}
+#receiver{display:none;text-align:center}
+#receiver img{width:150px;border-radius:8px;margin:15px}
+#receiver audio{width:100%;margin:15px 0}
+footer{
+ text-align:center;padding:40px 10px 18px;
+ font:9px Arial;letter-spacing:4px;color:#9b9185;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Send To Your<br>Greatest Love</div>
+ <div class="subtitle">A SONG MADE JUST FOR YOU</div>
+</header>
+
+<main class="container">
+
+<section id="creator">
+ <h2>Send someone a song.</h2>
+ <p>A little message. A special song. A memory to keep.</p>
+
+ <input id="recipient" placeholder="Who is this song for?">
+
+ <textarea id="message" placeholder="Write your heartfelt message..."></textarea>
+
+ <h2>Choose a song</h2>
+ <div class="search">
+  <input id="songSearch" placeholder="Search song or artist...">
+  <button onclick="searchSongs()">Search</button>
+ </div>
+
+ <div id="results"></div>
+ <div id="selected">No song selected yet.</div>
+
+ <button class="primary" onclick="createLink()">Create your dedication</button>
+
+ <div id="shareBox">
+  <p>Your dedication link is ready!</p>
+  <input id="shareLink" readonly>
+  <button class="primary" onclick="copyLink()">Copy dedication link</button>
+ </div>
+</section>
+
+<section id="receiver">
+ <h2>A special song for you</h2>
+ <p id="toName"></p>
+ <img id="cover" alt="Song artwork">
+ <h2 id="songTitle"></h2>
+ <p id="artist"></p>
+ <audio id="audio" controls></audio>
+ <p id="receivedMessage"></p>
+ <p><a id="musicLink" target="_blank" rel="noopener">Find this song</a></p>
+</section>
+
+</main>
+
+<footer>MADE BY NATHAN</footer>
+
+<script>
+let chosenSong=null;
+
+async function searchSongs(){
+ const query=document.getElementById("songSearch").value.trim();
+ const results=document.getElementById("results");
+
+ if(!query){
+  alert("Please enter a song or artist.");
+  return;
+ }
+
+ results.innerHTML="Searching songs...";
+
+ try{
+  const url="https://itunes.apple.com/search?term="+
+   encodeURIComponent(query)+"&entity=song&limit=12&country=ph";
+
+  const response=await fetch(url);
+  const data=await response.json();
+
+  results.innerHTML="";
+
+  if(!data.results.length){
+   results.innerHTML="<p>No songs found. Try another search.</p>";
+   return;
+  }
+
+  data.results.forEach(song=>{
+   const item=document.createElement("div");
+   item.className="song";
+
+   const img=document.createElement("img");
+   img.src=song.artworkUrl100;
+
+   const info=document.createElement("div");
+   info.className="song-info";
+
+   const title=document.createElement("strong");
+   title.textContent=song.trackName;
+
+   const artist=document.createElement("small");
+   artist.textContent=song.artistName;
+
+   const select=document.createElement("button");
+   select.textContent="SELECT";
+   select.onclick=()=>{
+    chosenSong=song;
+    document.getElementById("selected").textContent=
+     "Selected: "+song.trackName+" — "+song.artistName;
+   };
+
+   info.append(title,artist);
+   item.append(img,info,select);
+   results.append(item);
+  });
+
+ }catch(error){
+  results.innerHTML="<p>Search failed. Check your internet connection.</p>";
+ }
+}
+
+function createLink(){
+ const recipient=document.getElementById("recipient").value.trim();
+ const message=document.getElementById("message").value.trim();
+
+ if(!recipient){
+  alert("Please enter the recipient's name.");
+  return;
+ }
+
+ if(!chosenSong){
+  alert("Please select a song first.");
+  return;
+ }
+
+ const dedication={
+  to:recipient,
+  message:message,
+  song:{
+   title:chosenSong.trackName,
+   artist:chosenSong.artistName,
+   artwork:chosenSong.artworkUrl100,
+   preview:chosenSong.previewUrl,
+   link:chosenSong.trackViewUrl
+  }
+ };
+
+ const url=new URL(window.location.href);
+ url.searchParams.set("dedication",btoa(
+  unescape(encodeURIComponent(JSON.stringify(dedication)))
+ ));
+
+ document.getElementById("shareLink").value=url.toString();
+ document.getElementById("shareBox").style.display="block";
+}
+
+function copyLink(){
+ const link=document.getElementById("shareLink");
+ link.select();
+ link.setSelectionRange(0,99999);
+ navigator.clipboard.writeText(link.value)
+  .then(()=>alert("Link copied!"))
+  .catch(()=>alert("Please copy the link manually."));
+}
+
+function showDedication(){
+ const encoded=new URLSearchParams(location.search).get("dedication");
+ if(!encoded)return;
+
+ try{
+  const data=JSON.parse(decodeURIComponent(escape(atob(encoded))));
+
+  document.getElementById("creator").style.display="none";
+  document.getElementById("receiver").style.display="block";
+
+  document.getElementById("toName").textContent="Dear "+data.to+",";
+  document.getElementById("songTitle").textContent=data.song.title;
+  document.getElementById("artist").textContent=data.song.artist;
+  document.getElementById("cover").src=data.song.artwork;
+  document.getElementById("receivedMessage").textContent=data.message;
+  document.getElementById("musicLink").href=data.song.link;
+
+  if(data.song.preview){
+   document.getElementById("audio").src=data.song.preview;
+  }else{
+   document.getElementById("audio").style.display="none";
+   document.getElementById("artist").textContent+=
+    " — No preview available.";
+  }
+
+ }catch(error){
+  alert("This dedication link is invalid.");
+ }
+}
+
+showDedication();
+</script>
+</body>
+  </html>
+  
