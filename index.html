@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Send To Your Greatest Love</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -13,81 +13,159 @@ body{
  color:#40382f;
  font-family:Georgia,serif;
 }
-header{text-align:center;padding:45px 15px 20px}
-.logo{font-size:35px;line-height:1.2}
-.subtitle{font:10px Arial;letter-spacing:4px;margin-top:15px}
-.container{max-width:600px;margin:35px auto;padding:25px}
-h2{text-align:center;font-size:25px;font-weight:normal}
-p{text-align:center;color:#82796e;line-height:1.6}
-input,textarea{
- width:100%;padding:14px;margin:9px 0;
- border:1px solid #d9d0c4;background:#fffdf9;
- font-size:15px;border-radius:5px;
+header{
+ text-align:center;
+ padding:48px 15px 25px;
 }
-textarea{height:110px;resize:vertical}
+.logo{font-size:36px;line-height:1.2}
+.subtitle{
+ font:10px Arial;
+ letter-spacing:4px;
+ margin-top:15px;
+}
+.container{
+ max-width:620px;
+ margin:auto;
+ padding:25px;
+}
+h2{
+ text-align:center;
+ font-weight:normal;
+ font-size:26px;
+}
+p{
+ text-align:center;
+ color:#82796e;
+ line-height:1.6;
+}
+input,textarea{
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ border:1px solid #d9d0c4;
+ background:#fffdf9;
+ font-size:15px;
+ border-radius:4px;
+}
+textarea{height:110px}
 button{
- background:#514638;color:white;border:0;
- padding:14px 20px;border-radius:4px;
- cursor:pointer;font-size:14px;
+ background:#514638;
+ color:white;
+ border:0;
+ padding:13px 18px;
+ cursor:pointer;
+ border-radius:4px;
 }
 button:hover{background:#76644f}
-.search{display:flex;gap:8px}
+.search{
+ display:flex;
+ gap:8px;
+}
 .search input{flex:1;min-width:0}
 .song{
- display:flex;align-items:center;gap:12px;
- padding:12px 0;border-bottom:1px solid #e5ded4;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px 0;
+ border-bottom:1px solid #e5ded4;
 }
-.song img{width:58px;height:58px;border-radius:4px}
+.song img{
+ width:58px;
+ height:58px;
+ border-radius:4px;
+}
 .song-info{flex:1;min-width:0}
 .song-info strong{display:block;font-size:14px}
 .song-info small{color:#877e73}
-.song button{padding:9px;font-size:12px}
-#results{margin-top:15px}
-#selected{font-size:13px;color:#786c5e;margin:12px 0}
-.primary{width:100%;margin-top:18px}
-#shareBox{display:none;margin-top:20px;word-break:break-all}
-#receiver{display:none;text-align:center}
-#receiver img{width:150px;border-radius:8px;margin:15px}
-#receiver audio{width:100%;margin:15px 0}
+.primary{
+ width:100%;
+ margin-top:18px;
+}
+#selected{
+ font-size:13px;
+ margin:12px 0;
+}
+#shareBox,#receiver{display:none}
+#receiver{text-align:center}
+#receiver img{
+ width:150px;
+ border-radius:8px;
+ margin:15px;
+}
+#receiver audio{
+ width:100%;
+ margin:15px 0;
+}
+.result-card{
+ background:#fffdf9;
+ padding:15px;
+ margin:12px 0;
+ border:1px solid #e5ded4;
+ border-radius:5px;
+}
 footer{
- text-align:center;padding:40px 10px 18px;
- font:9px Arial;letter-spacing:4px;color:#9b9185;
+ text-align:center;
+ padding:45px 10px 20px;
+ font:9px Arial;
+ letter-spacing:4px;
+ color:#9b9185;
 }
 </style>
 </head>
+
 <body>
 
 <header>
- <div class="logo">Send To Your<br>Greatest Love</div>
+ <div class="logo">
+  Send To Your<br>Greatest Love
+ </div>
  <div class="subtitle">A SONG MADE JUST FOR YOU</div>
 </header>
 
 <main class="container">
 
 <section id="creator">
- <h2>Send someone a song.</h2>
- <p>A little message. A special song. A memory to keep.</p>
 
- <input id="recipient" placeholder="Who is this song for?">
+<h2>Find a dedication</h2>
+<p>Search for someone special.</p>
 
- <textarea id="message" placeholder="Write your heartfelt message..."></textarea>
+<div class="search">
+ <input id="nameSearch" placeholder="Search recipient name...">
+ <button onclick="searchName()">Search</button>
+</div>
 
- <h2>Choose a song</h2>
- <div class="search">
-  <input id="songSearch" placeholder="Search song or artist...">
-  <button onclick="searchSongs()">Search</button>
- </div>
+<div id="nameResults"></div>
 
- <div id="results"></div>
- <div id="selected">No song selected yet.</div>
+<hr style="border:0;border-top:1px solid #e5ded4;margin:35px 0">
 
- <button class="primary" onclick="createLink()">Create your dedication</button>
+<h2>Send someone a song.</h2>
+<p>A little message. A special song. A memory to keep.</p>
 
- <div id="shareBox">
-  <p>Your dedication link is ready!</p>
-  <input id="shareLink" readonly>
-  <button class="primary" onclick="copyLink()">Copy dedication link</button>
- </div>
+<input id="recipient" placeholder="Who is this song for?">
+
+<textarea id="message"
+ placeholder="Write your heartfelt message..."></textarea>
+
+<h2>Choose a song</h2>
+
+<div class="search">
+ <input id="songSearch" placeholder="Search song or artist...">
+ <button onclick="searchSongs()">Search</button>
+</div>
+
+<div id="results"></div>
+<div id="selected">No song selected yet.</div>
+
+<button class="primary" onclick="createLink()">
+ Create your dedication
+</button>
+
+<div id="shareBox">
+ <p>Your dedication link is ready!</p>
+ <input id="shareLink" readonly>
+ <button class="primary" onclick="copyLink()">Copy link</button>
+</div>
+
 </section>
 
 <section id="receiver">
@@ -98,7 +176,11 @@ footer{
  <p id="artist"></p>
  <audio id="audio" controls></audio>
  <p id="receivedMessage"></p>
- <p><a id="musicLink" target="_blank" rel="noopener">Find this song</a></p>
+ <p>
+  <a id="musicLink" target="_blank" rel="noopener">
+   Find this song
+  </a>
+ </p>
 </section>
 
 </main>
@@ -113,11 +195,11 @@ async function searchSongs(){
  const results=document.getElementById("results");
 
  if(!query){
-  alert("Please enter a song or artist.");
+  alert("Enter a song or artist.");
   return;
  }
 
- results.innerHTML="Searching songs...";
+ results.textContent="Searching...";
 
  try{
   const url="https://itunes.apple.com/search?term="+
@@ -129,7 +211,7 @@ async function searchSongs(){
   results.innerHTML="";
 
   if(!data.results.length){
-   results.innerHTML="<p>No songs found. Try another search.</p>";
+   results.textContent="No songs found.";
    return;
   }
 
@@ -163,7 +245,7 @@ async function searchSongs(){
   });
 
  }catch(error){
-  results.innerHTML="<p>Search failed. Check your internet connection.</p>";
+  results.textContent="Search failed. Check your connection.";
  }
 }
 
@@ -172,12 +254,12 @@ function createLink(){
  const message=document.getElementById("message").value.trim();
 
  if(!recipient){
-  alert("Please enter the recipient's name.");
+  alert("Enter the recipient name.");
   return;
  }
 
  if(!chosenSong){
-  alert("Please select a song first.");
+  alert("Please select a song.");
   return;
  }
 
@@ -193,7 +275,7 @@ function createLink(){
   }
  };
 
- const url=new URL(window.location.href);
+ const url=new URL(location.href);
  url.searchParams.set("dedication",btoa(
   unescape(encodeURIComponent(JSON.stringify(dedication)))
  ));
@@ -203,12 +285,25 @@ function createLink(){
 }
 
 function copyLink(){
- const link=document.getElementById("shareLink");
- link.select();
- link.setSelectionRange(0,99999);
- navigator.clipboard.writeText(link.value)
-  .then(()=>alert("Link copied!"))
-  .catch(()=>alert("Please copy the link manually."));
+ const input=document.getElementById("shareLink");
+ input.select();
+ input.setSelectionRange(0,99999);
+
+ navigator.clipboard.writeText(input.value)
+ .then(()=>alert("Link copied!"))
+ .catch(()=>alert("Please copy the link manually."));
+}
+
+function searchName(){
+ const name=document.getElementById("nameSearch").value.trim();
+
+ if(!name){
+  alert("Enter a recipient name.");
+  return;
+ }
+
+ document.getElementById("nameResults").innerHTML=
+  "<p>Public dedication search will be available once the online database is connected.</p>";
 }
 
 function showDedication(){
@@ -232,17 +327,16 @@ function showDedication(){
    document.getElementById("audio").src=data.song.preview;
   }else{
    document.getElementById("audio").style.display="none";
-   document.getElementById("artist").textContent+=
-    " — No preview available.";
   }
 
  }catch(error){
-  alert("This dedication link is invalid.");
+  alert("Invalid dedication link.");
  }
 }
 
 showDedication();
 </script>
+
 </body>
-  </html>
-  
+                            </html>
+                          
